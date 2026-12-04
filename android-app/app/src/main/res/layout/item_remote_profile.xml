@@ -26,7 +26,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/lenz_text_primary"
+            android:textColor="@color/arcz_text_primary"
             android:textSize="13.5sp"
             android:textStyle="bold" />
 
@@ -38,7 +38,7 @@
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:maxLines="1"
-            android:textColor="@color/lenz_text_muted"
+            android:textColor="@color/arcz_text_muted"
             android:textSize="11.5sp" />
     </LinearLayout>
 

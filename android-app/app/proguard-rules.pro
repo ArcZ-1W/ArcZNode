@@ -1,4 +1,4 @@
-# LenzNode Hardened R8 / ProGuard Rules
+# ArcZNode Hardened R8 / ProGuard Rules
 -repackageclasses 'l'
 -allowaccessmodification
 -overloadaggressively
@@ -12,8 +12,8 @@
 }
 
 # Preserve AndroidManifest entry points
--keep public class com.lenznode.app.MainActivity
--keep public class com.lenznode.app.service.LenzServerService
+-keep public class com.arcznode.app.MainActivity
+-keep public class com.arcznode.app.service.ArcZServerService
 
 # Preserve WebView JavascriptInterface callbacks
 -keepclassmembers class * {

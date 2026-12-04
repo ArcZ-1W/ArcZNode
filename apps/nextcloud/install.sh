@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# LenzNode — Nextcloud Installer Script
+# ArcZNode — Nextcloud Installer Script
 # Kompatibel untuk Android Termux, PRoot Ubuntu, dan Linux Server (Debian/Ubuntu)
 # ==============================================================================
 
@@ -43,7 +43,7 @@ $files = file_exists($dataDir) ? array_diff(scandir($dataDir), array('.', '..'))
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nextcloud — LenzNode Private Cloud</title>
+  <title>Nextcloud — ArcZNode Private Cloud</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root { --bg: #0b0f17; --card: rgba(18, 24, 38, 0.85); --accent: #0082C9; --text: #f8fafc; --muted: #94a3b8; }
@@ -77,7 +77,7 @@ $files = file_exists($dataDir) ? array_diff(scandir($dataDir), array('.', '..'))
       </div>
       <div style="font-size:12px; color:var(--muted);">Total Berkas Tersimpan: <?php echo count($files); ?> item</div>
     </div>
-    <a href="/" class="btn">Kembali ke Dashboard LenzNode</a>
+    <a href="/" class="btn">Kembali ke Dashboard ArcZNode</a>
   </div>
 </body>
 </html>

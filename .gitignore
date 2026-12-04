@@ -28,8 +28,8 @@ android-app/app/build/
 android-app/.idea/
 android-app/local.properties
 android-app/app/src/main/jniLibs/
-android-app/app/src/main/assets/lenznode-bundle/
-android-app/app/src/main/assets/lenznode-bundle.dat
+android-app/app/src/main/assets/arcznode-bundle/
+android-app/app/src/main/assets/arcznode-bundle.dat
 dist/
 
 # OS specific files

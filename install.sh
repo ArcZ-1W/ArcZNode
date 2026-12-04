@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # ==============================================================================
-# LenzNode — Master 1-Click Installer (Native Termux Edition)
+# ArcZNode — Master 1-Click Installer (Native Termux Edition)
 # 100% Native Termux — Ringan, Cepat, Tanpa PRootDistro (Zero Overhead)
 # Mendukung Universal Device (Android 5 s/d 16+, ARM32/ARM64/x86_64)
 # ==============================================================================
@@ -34,12 +34,12 @@ cat << 'EOF'
  |_____\___|_| |_/___||_| \_|\___/ \__,_|\___|
 EOF
 echo "=================================================================="
-echo -e " 🚀 Master 1-Click Installer (LenzNode Mini Server & OpenSSH)     "
+echo -e " 🚀 Master 1-Click Installer (ArcZNode Mini Server & OpenSSH)     "
 echo -e "==================================================================${NC}"
 echo ""
 
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
-[ -d "$SRC_DIR" ] && BASE_DIR="$SRC_DIR" || BASE_DIR="$HOME/LenzNode"
+[ -d "$SRC_DIR" ] && BASE_DIR="$SRC_DIR" || BASE_DIR="$HOME/ArcZNode"
 
 # Otomatis tarik pembaruan Git jika folder sudah pernah di-clone sebelumnya
 if [ -d "$BASE_DIR/.git" ] && command -v git >/dev/null 2>&1; then
@@ -243,8 +243,8 @@ pkg install -y "$@"
 EOF
     chmod +x "$PREFIX_BIN/termux-install"
 
-    ln -sf "$BASE_DIR/start.sh" "$PREFIX_BIN/lenz" 2>/dev/null || true
-    ln -sf "$BASE_DIR/start.sh" "$PREFIX_BIN/lenznode" 2>/dev/null || true
+    ln -sf "$BASE_DIR/start.sh" "$PREFIX_BIN/arcz" 2>/dev/null || true
+    ln -sf "$BASE_DIR/start.sh" "$PREFIX_BIN/arcznode" 2>/dev/null || true
 fi
 
 # Konfigurasi Autostart saat HP reboot (Termux:Boot)
@@ -252,11 +252,11 @@ BOOT_DIR="$HOME/.termux/boot"
 mkdir -p "$BOOT_DIR"
 cat << 'EOF' > "$BOOT_DIR/start-server.sh"
 #!/data/data/com.termux/files/usr/bin/bash
-# LenzNode Auto-Boot Guardian
+# ArcZNode Auto-Boot Guardian
 sleep 15
 command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock 2>/dev/null || true
-if [ -f "$HOME/LenzNode/start.sh" ]; then
-    bash "$HOME/LenzNode/start.sh" bg >/dev/null 2>&1 &
+if [ -f "$HOME/ArcZNode/start.sh" ]; then
+    bash "$HOME/ArcZNode/start.sh" bg >/dev/null 2>&1 &
 elif [ -f "$HOME/start.sh" ]; then
     bash "$HOME/start.sh" bg >/dev/null 2>&1 &
 fi
@@ -272,11 +272,11 @@ echo -e "${YELLOW}[5/5] Mengaktifkan Layanan Server...${NC}"
 chmod +x "$BASE_DIR/start.sh"
 bash "$BASE_DIR/start.sh"
 
-echo -e "${GREEN}🎉 Instalasi LenzNode Berhasil Selesai!${NC}"
+echo -e "${GREEN}🎉 Instalasi ArcZNode Berhasil Selesai!${NC}"
 echo -e "${CYAN}Perintah Cepat (dapat diketik dari mana saja):${NC}"
-echo -e "  • Cek Status     : ${BOLD}lenz status${NC}"
-echo -e "  • Update Sistem  : ${BOLD}lenz update${NC}"
-echo -e "  • Restart Server : ${BOLD}lenz restart${NC}"
-echo -e "  • Stop Server    : ${BOLD}lenz stop${NC}"
-echo -e "  • Live Logs      : ${BOLD}lenz logs${NC}"
+echo -e "  • Cek Status     : ${BOLD}arcz status${NC}"
+echo -e "  • Update Sistem  : ${BOLD}arcz update${NC}"
+echo -e "  • Restart Server : ${BOLD}arcz restart${NC}"
+echo -e "  • Stop Server    : ${BOLD}arcz stop${NC}"
+echo -e "  • Live Logs      : ${BOLD}arcz logs${NC}"
 echo ""

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# LenzNode Android APK — Encrypted Runtime Bundle Packer (100% Native Android)
+# ArcZNode Android APK — Encrypted Runtime Bundle Packer (100% Native Android)
 # Obfuscates panel/server.js & panel/public HTML scripts, removes any stale PRoot
-# jniLibs binaries, and packs runtime into XOR-masked assets/lenznode-bundle.dat.
+# jniLibs binaries, and packs runtime into XOR-masked assets/arcznode-bundle.dat.
 # ==============================================================================
 set -euo pipefail
 
@@ -12,9 +12,9 @@ REPO_ROOT="$(cd "$ANDROID_APP_DIR/.." && pwd)"
 
 JNILIBS_DIR="$ANDROID_APP_DIR/app/src/main/jniLibs"
 ASSETS_DIR="$ANDROID_APP_DIR/app/src/main/assets"
-PLAIN_BUNDLE_DIR="$ASSETS_DIR/lenznode-bundle"
-ENCRYPTED_BUNDLE_FILE="$ASSETS_DIR/lenznode-bundle.dat"
-WORK_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t lenz-bins)"
+PLAIN_BUNDLE_DIR="$ASSETS_DIR/arcznode-bundle"
+ENCRYPTED_BUNDLE_FILE="$ASSETS_DIR/arcznode-bundle.dat"
+WORK_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t arcz-bins)"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 log() { printf '[pack-bundle] %s\n' "$*"; }
@@ -29,7 +29,7 @@ to_native_path() {
 }
 
 pack_encrypted_bundle() {
-  command -v node >/dev/null 2>&1 || err "Node.js is required to pack assets/lenznode-bundle.dat"
+  command -v node >/dev/null 2>&1 || err "Node.js is required to pack assets/arcznode-bundle.dat"
 
   local stage_dir="$WORK_DIR/bundle-stage"
   rm -rf "$stage_dir"
@@ -221,7 +221,7 @@ eocd.writeUInt32LE(centralBuf.length, 12);
 eocd.writeUInt32LE(offset, 16);
 
 const zipBuf = Buffer.concat([...localParts, centralBuf, eocd]);
-const key = crypto.createHash('sha256').update('com.lenznode.app:LenzNode-APK-Bundle-v1', 'utf8').digest();
+const key = crypto.createHash('sha256').update('com.arcznode.app:ArcZNode-APK-Bundle-v1', 'utf8').digest();
 const masked = Buffer.allocUnsafe(zipBuf.length);
 for (let i = 0; i < zipBuf.length; i++) masked[i] = zipBuf[i] ^ key[i & 31];
 fs.writeFileSync(outDat, masked);

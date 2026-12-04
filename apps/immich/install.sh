@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# LenzNode — Immich Installer Script
+# ArcZNode — Immich Installer Script
 # Kompatibel untuk Android Termux, PRoot Ubuntu, dan Linux Server (Debian/Ubuntu)
 # ==============================================================================
 
@@ -75,7 +75,7 @@ const server = http.createServer((req, res) => {
       </div>
       <div style="font-size:12px; color:var(--muted);">Total Media Tercadangkan: ${photoCount} foto & video</div>
     </div>
-    <a href="/" class="btn">Kembali ke Dashboard LenzNode</a>
+    <a href="/" class="btn">Kembali ke Dashboard ArcZNode</a>
   </div>
 </body>
 </html>`);

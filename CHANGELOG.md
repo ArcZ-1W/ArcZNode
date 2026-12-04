@@ -1,8 +1,19 @@
 # Changelog
 
-Semua catatan perubahan dan riwayat pembaruan versi pada **LenzNode** didokumentasikan di berkas ini.
+Semua catatan perubahan dan riwayat pembaruan versi pada **ArcZNode** didokumentasikan di berkas ini.
 
 Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semantic Versioning*).
+
+---
+
+## v3.0.0 (2026-12-04)
+
+### Rebranding Penuh: LenzNode ➜ ArcZNode
+* **Identitas Baru**: Seluruh nama produk, judul dashboard, banner terminal, nama rilis APK, dan tautan repositori kini memakai **ArcZNode** (`https://github.com/ArcZ-1W/ArcZNode`).
+* **Package Android Baru**: `applicationId`/`namespace` berubah dari `com.lenznode.app` menjadi **`com.arcznode.app`**. Prefix runtime Android ikut pindah ke `/data/data/com.arcznode.app` (panjang tetap 27 byte, sehingga relokasi in-place Termux tetap kompatibel).
+* **Identifier Internal**: Variabel lingkungan `LENZ_*` ➜ `ARCZ_*`, perintah CLI `lenz`/`lenznode` ➜ `arcz`/`arcznode`, nama proses PM2 `lenznode` ➜ `arcznode`, cookie sesi `lenz_session` ➜ `arcz_session`, header token `X-Lenz-Token` ➜ `X-Arcz-Token`, prefiks token `lnz_` ➜ `acz_`.
+* **Aset & Bootstrap**: `setup-lenznode.sh` ➜ `setup-arcznode.sh`, `start-lenznode-app.sh` ➜ `start-arcznode-app.sh`, `lenz-pkg.js` ➜ `arcz-pkg.js`, serta bundle runtime `lenznode-bundle.dat` ➜ `arcznode-bundle.dat`.
+* **Catatan Migrasi**: Karena package ID berubah, APK ArcZNode terpasang sebagai aplikasi baru dan **tidak** memperbarui APK LenzNode lama. Pengguna Termux yang ingin mempertahankan data sebaiknya mencadangkan folder `~/LenzNode` (terutama `panel/auth-config.json` dan `~/workspace`) sebelum menjalankan `install.sh` versi baru.
 
 ---
 
@@ -10,7 +21,7 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 
 ### Perbaikan Stabilitas Cloudflare Tunnel (Termux CLI & Aplikasi APK)
 * **Menghilangkan Bug Tunnel Macet Pasca-Update (`panel/server.js`, `start.sh`)**:
-  * Mengganti deteksi `pgrep -f "cloudflared.*tunnel"` (yang rentan *self-match* subshell dan mengabaikan proses `cloudflared` yatim pasca `lenz update` / `update.sh`) dengan `findRunningCloudflaredPids()` & `killOrphanCloudflared()` berbasis `/proc/<pid>/cmdline`.
+  * Mengganti deteksi `pgrep -f "cloudflared.*tunnel"` (yang rentan *self-match* subshell dan mengabaikan proses `cloudflared` yatim pasca `arcz update` / `update.sh`) dengan `findRunningCloudflaredPids()` & `killOrphanCloudflared()` berbasis `/proc/<pid>/cmdline`.
   * Saat `startPublicTunnel()` atau `POST /api/tunnel/reconnect` dipanggil (termasuk setelah update & restart PM2), proses `cloudflared` yatim dibersihkan dulu lalu dijalankan ulang secara terkontrol oleh `panel/server.js`, sehingga status dan URL publik di Dashboard maupun `logs/tunnel-url.txt` selalu sinkron.
 * **Reliabilitas `cloudflared` & Keamanan OTA Upgrade (`panel/server.js`, `RootfsManager.kt`)**:
   * Menaikkan batas memori `cloudflared` (`GOGC=50`, `GOMEMLIMIT=96MiB`), memastikan `SSL_CERT_FILE` terpasang, mencatat log error `cloudflared` ke `logs/cloudflared.log` & `panel.log`, serta menghentikan fallback diam-diam ke `free.pinggy.io` saat tunnel mengalami gangguan jaringan.
@@ -34,15 +45,15 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 
 ## v2.3.0 (2026-11-29)
 
-### 100% Native Android Runtime (Zero PRoot & Zero Ubuntu) + `lenz-pkg`
+### 100% Native Android Runtime (Zero PRoot & Zero Ubuntu) + `arcz-pkg`
 * **Migrasi Total ke Native Android (`minSdk = 24` / Android 7.0 – 16)**:
   * Menghapus lapisan emulasi **Ubuntu 22.04 + PRoot + BusyBox** (`libproot.so`, `libbusybox.so`) sehingga Node.js, Bot WhatsApp, server website, dan perintah Terminal berjalan langsung di atas sistem Android (zero `ptrace` overhead, setara kecepatan Termux asli).
-  * Menambahkan `NativePackageHelper.kt` yang mengunduh bootstrap resmi Android-7+ (`aarch64` / `arm`), memasang `nodejs-lts`, `git`, `openssh`, `termux-auth`, dan `cloudflared` secara native dengan relokasi prefix 27-byte in-place ke `/data/data/com.lenznode.app/{usr,home}`.
-  * Menghadirkan pengelola paket bawaan `lenz-pkg.js` (perintah `pkg` / `apt` / `apt-get`) agar pengguna APK tetap bebas memasang paket seperti `python`, `php`, `ffmpeg`, dll. langsung di Terminal.
+  * Menambahkan `NativePackageHelper.kt` yang mengunduh bootstrap resmi Android-7+ (`aarch64` / `arm`), memasang `nodejs-lts`, `git`, `openssh`, `termux-auth`, dan `cloudflared` secara native dengan relokasi prefix 27-byte in-place ke `/data/data/com.arcznode.app/{usr,home}`.
+  * Menghadirkan pengelola paket bawaan `arcz-pkg.js` (perintah `pkg` / `apt` / `apt-get`) agar pengguna APK tetap bebas memasang paket seperti `python`, `php`, `ffmpeg`, dll. langsung di Terminal.
   * Menghapus pembatasan `NODE_OPTIONS="--max-old-space-size=128"` dari sesi Terminal pengguna agar aplikasi berat maupun bot tidak kekurangan memori.
 * **Standarisasi Jalur & Nama File APK**:
   * Memperbarui `panel/server.js`, `index.html`, dan skrip `apps/*/install.sh` agar bekerja seragam memakai `$PREFIX`, `~/workspace`, dan `passwd` Termux di APK maupun Termux CLI.
-  * Menyederhanakan nama berkas rilis menjadi **`LenzNode-arm64-v8a.apk`** (64-bit) dan **`LenzNode-armeabi-v7a.apk`** (32-bit) untuk Android 7.0 – 16, serta menempatkan Termux CLI untuk Android 5.0 – 6.x.
+  * Menyederhanakan nama berkas rilis menjadi **`ArcZNode-arm64-v8a.apk`** (64-bit) dan **`ArcZNode-armeabi-v7a.apk`** (32-bit) untuk Android 7.0 – 16, serta menempatkan Termux CLI untuk Android 5.0 – 6.x.
 
 ---
 
@@ -67,7 +78,7 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
   * Menambahkan endpoint `/stats` pada `NativeBridgeServer.kt` yang membaca baterai/suhu resmi via `BatteryManager`, RAM via `ActivityManager.getMemoryInfo`, storage via `StatFs`, serta meter CPU multi-lapis (`uid-proc-stat` delta seluruh proses aplikasi + PRoot + Node + PM2 + `cloudflared`, `elapsedCpuTime`, dan `/proc/loadavg`) agar persentase CPU tidak lagi macet di `0%` saat `/proc/stat` dibatasi SELinux.
   * Memperbarui `panel/server.js` (`/api/system/stats` dan `/api/stats`) agar memprioritaskan telemetri native bridge serta menyertakan fallback `process.cpuUsage()`.
 * **Scroll WebView 60fps, Sinkronisasi Tema Native & Anti-Text-Selection Chrome**:
-  * Mengoptimalkan `LenzWebViewManager.kt` (`LAYER_TYPE_NONE`, `RENDERER_PRIORITY_IMPORTANT`, `OVER_SCROLL_IF_CONTENT_SCROLLS`, `android:hardwareAccelerated="true"`), menambahkan `@JavascriptInterface syncTheme()` untuk sinkronisasi warna status/navigation bar native tanpa kedipan, serta `hapticFeedback()` untuk getaran sentuh panjang.
+  * Mengoptimalkan `ArcZWebViewManager.kt` (`LAYER_TYPE_NONE`, `RENDERER_PRIORITY_IMPORTANT`, `OVER_SCROLL_IF_CONTENT_SCROLLS`, `android:hardwareAccelerated="true"`), menambahkan `@JavascriptInterface syncTheme()` untuk sinkronisasi warna status/navigation bar native tanpa kedipan, serta `hapticFeedback()` untuk getaran sentuh panjang.
   * Menghilangkan sentakan (*jolt*) pergantian tema Gelap/Terang, mematikan `backdrop-filter` berlebih di mode Android APK (`.is-android-app`), menunda pembaruan DOM saat scroll aktif, dan membatasi pemilihan teks hanya pada area input, terminal, log, dan bidang teks salin (bukan elemen UI/tombol).
 * **File Manager Gaya ZArchiver, PM2 Per-Proses & Rapikan Pengaturan**:
   * Mengganti baris tombol aksi padat di **File Manager** menjadi daftar bersih dengan tombol `⋮` dan **Long-Press (400ms)** + haptic feedback yang membuka lembar aksi (*Buka/Edit, Ekstrak ZIP, Salin, Bagikan, Unduh, Ubah Nama, Hapus*), bar **Tempel di sini**, dan pemilih **Lokasi Cepat** pada header path (`..` + `/root/workspace ▾`).
@@ -79,11 +90,11 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 
 ### Workspace, File Sharing (PIN & Native Share), Copy/Paste & UI Polish
 * **Workspace Bersih Bersama (`~/workspace`)**:
-  * Menyatukan direktori awal default **File Manager**, **Web Terminal** (`/api/terminal/exec`, `/api/terminal/stream`, `/ws/terminal`), dan shell **SSH/Termux** ke `~/workspace` (`setup-lenznode.sh`, `start-lenznode-app.sh`, `start.sh`, `/root/.bashrc`).
+  * Menyatukan direktori awal default **File Manager**, **Web Terminal** (`/api/terminal/exec`, `/api/terminal/stream`, `/ws/terminal`), dan shell **SSH/Termux** ke `~/workspace` (`setup-arcznode.sh`, `start-arcznode-app.sh`, `start.sh`, `/root/.bashrc`).
 * **Fitur Copy/Paste & Berbagi Berkas (PIN URL + Android Share Sheet)**:
   * Menambahkan endpoint `POST /api/files/copy` untuk menyalin berkas/folder secara rekursif beserta penamaan otomatis anti-tabrakan (`Salin` & `Tempel` di File Manager + tombol pintasan `Workspace`).
   * Menambahkan sistem berbagi tautan URL berproteksi PIN (`scrypt` + `timingSafeEqual`) & masa berlaku (`15 Menit` s/d `7 Hari`) melalui `POST /api/files/share/create`, `GET /api/files/share/list`, `POST /api/files/share/revoke`, halaman publik `GET /share/<id>`, `POST /api/share/<id>/verify`, dan `GET /share/<id>/download` (file langsung atau `.zip` folder).
-  * Menambahkan `NativeFileShareHelper.kt` + `FileProvider` dan `LenzAndroidBridge.shareFile()` untuk membagikan berkas/folder langsung ke aplikasi lain di Android melalui Share Sheet native.
+  * Menambahkan `NativeFileShareHelper.kt` + `FileProvider` dan `ArcZAndroidBridge.shareFile()` untuk membagikan berkas/folder langsung ke aplikasi lain di Android melalui Share Sheet native.
 * **Penyempurnaan Tata Letak & Proporsi UI (`panel/public/index.html`)**:
   * Memperbesar ukuran header, tombol Settings, dan navbar tab agar lebih proporsional serta nyaman disentuh di layar ponsel.
   * Memperbaiki jarak & tata letak kartu pada **Settings ➜ Jaringan & Tunnel** agar lega dan responsif di layar mobile.
@@ -96,29 +107,29 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 ### Critical Stability, Performance & Tunnel Control Fixes
 * **Perbaikan Loop `Error: write EPIPE` & Lonjakan CPU/Log di Android APK**:
   * Menambahkan handler error `EPIPE` pada `process.stdout` / `process.stderr` di `panel/server.js`, mengabaikan error `EPIPE` di `uncaughtException` & `unhandledRejection` dengan *rate-limit* log duplikat, serta membatasi ukuran log (`1 MB` auto-rotate) agar `error.log`/`panel.log` tidak membengkak atau mengunci Node.js.
-  * Memperbaiki `start-lenznode-app.sh` (mencatat `lenz-proot.pid` / `lenz-node.pid`, mengarahkan output Node.js ke `panel-stdout.log` dengan aman setelah `[PROGRESS:95]`/`[PROGRESS:98]`) dan `LenzServerService.kt` / `RootfsManager.kt` untuk menghentikan seluruh pohon proses PRoot (`descendants()` + PID file) tanpa proses yatim (*orphan*).
+  * Memperbaiki `start-arcznode-app.sh` (mencatat `arcz-proot.pid` / `arcz-node.pid`, mengarahkan output Node.js ke `panel-stdout.log` dengan aman setelah `[PROGRESS:95]`/`[PROGRESS:98]`) dan `ArcZServerService.kt` / `RootfsManager.kt` untuk menghentikan seluruh pohon proses PRoot (`descendants()` + PID file) tanpa proses yatim (*orphan*).
 * **Performa WebView & Transisi Tema Gelap/Terang**:
   * Mengoptimalkan lapisan latar belakang (`body::after` terpisah dari `background-attachment: fixed`) dan mengurangi beban *compositing* `backdrop-filter` pada WebView mobile di `panel/public/index.html` untuk menghilangkan *frame drop* saat scroll.
   * Menambahkan kelas `theme-switching` sementara saat `setTheme()` agar pergantian tema Terang/Gelap berjalan instan tanpa kedipan (*glitch*).
 * **Kontrol Cloudflare Tunnel ON/OFF di App Center & OTA 1-Klik Penuh**:
   * Menambahkan endpoint `GET /api/tunnel/status`, `POST /api/tunnel/start`, `POST /api/tunnel/stop` (tersimpan persisten di `state.json`), serta kartu **Cloudflare Tunnel** interaktif di **App Center** dan tombol kontrol di **Pengaturan ➜ Jaringan & Tunnel**.
-  * Menyempurnakan **1-Click OTA Update** di mode `android-apk` agar juga menyinkronkan skrip bootstrap (`start-lenznode-app.sh` & `setup-lenznode.sh`), mempertahankan `state.json` & `auth-config.json`, serta menyediakan tombol **"Ganti Mode Aplikasi"** langsung dari Pengaturan saat dijalankan di APK Android.
+  * Menyempurnakan **1-Click OTA Update** di mode `android-apk` agar juga menyinkronkan skrip bootstrap (`start-arcznode-app.sh` & `setup-arcznode.sh`), mempertahankan `state.json` & `auth-config.json`, serta menyediakan tombol **"Ganti Mode Aplikasi"** langsung dari Pengaturan saat dijalankan di APK Android.
 
 ---
 
 ## v2.2.8 (2026-11-27)
 
 ### Android APK Edition (Standalone PRoot, Dual-Mode & Multi-ABI CI)
-* **Edisi Aplikasi Android Mandiri (`com.lenznode.app`) Tanpa Membutuhkan Termux**:
-  * Menghadirkan aplikasi Android asli (`android-app/`) dengan *Foreground Service*, `PARTIAL_WAKE_LOCK`, dan `WifiLock` yang otomatis menyiapkan lingkungan Ubuntu 22.04 minimal di dalam PRoot, memasang dependensi inti (`openssh-server`, Node.js LTS, `git`, `curl`, `cloudflared`), serta menjalankan Web Dashboard LenzNode di `http://127.0.0.1:8080`.
-  * **Dual-Mode (Host Server & Remote Client)**: Pengguna dapat memilih **"Jadikan HP Ini Server"** atau **"Akses Server HP Lain"** langsung dari aplikasi (tersimpan & dapat diganti kapan saja), lengkap dengan autentikasi **Token Akses (`lnz_...`)** via `POST /api/auth/token`, `GET /api/settings/access`, dan `POST /api/settings/access/regenerate` di `panel/server.js` + menu **Pengaturan ➜ Jaringan & Tunnel** di Web Dashboard.
+* **Edisi Aplikasi Android Mandiri (`com.arcznode.app`) Tanpa Membutuhkan Termux**:
+  * Menghadirkan aplikasi Android asli (`android-app/`) dengan *Foreground Service*, `PARTIAL_WAKE_LOCK`, dan `WifiLock` yang otomatis menyiapkan lingkungan Ubuntu 22.04 minimal di dalam PRoot, memasang dependensi inti (`openssh-server`, Node.js LTS, `git`, `curl`, `cloudflared`), serta menjalankan Web Dashboard ArcZNode di `http://127.0.0.1:8080`.
+  * **Dual-Mode (Host Server & Remote Client)**: Pengguna dapat memilih **"Jadikan HP Ini Server"** atau **"Akses Server HP Lain"** langsung dari aplikasi (tersimpan & dapat diganti kapan saja), lengkap dengan autentikasi **Token Akses (`acz_...`)** via `POST /api/auth/token`, `GET /api/settings/access`, dan `POST /api/settings/access/regenerate` di `panel/server.js` + menu **Pengaturan ➜ Jaringan & Tunnel** di Web Dashboard.
   * **OTA Update 1-Klik & App Center di Mode APK**: Pembaruan sistem dari GitHub (`codeload.github.com`) berjalan langsung di mode `android-apk` tanpa membutuhkan folder `.git`, sambil menjaga kredensial `auth-config.json` (termasuk `accessToken`), log, dan aplikasi terpasang (`9router`, `immich`, `nextcloud`).
-  * Mempertahankan desain tema *Obsidian Dark glassmorphism* LenzNode secara penuh dengan ikon resmi baru pada launcher dan header aplikasi, serta transisi otomatis ke *WebView* berakselerasi perangkat keras (dukungan WebSocket, unggah/unduh berkas File Manager, keyboard terminal `adjustResize`, dan tombol kembali).
-  * **Keamanan & Anti-Decompilation**: R8 minification & resource shrinking aktif di rilis (`isMinifyEnabled = true`), `android:allowBackup="false"`, debugging WebView dinonaktifkan di build rilis, serta aset runtime diproteksi di dalam `assets/lenznode-bundle.dat` (JS/HTML terobfuskasi + ZIP ter-XOR).
-  * Menambahkan **Native Hardware Bridge** (`127.0.0.1:48080`) di aplikasi Android beserta dukungan `LENZ_BRIDGE_URL` pada `panel/server.js` untuk membaca status baterai, suhu, menyalakan senter (*torch*), getar, dan wakelock secara langsung ketika akses `/sys` dibatasi di dalam PRoot.
-  * Menyediakan dukungan dua arsitektur dalam split APK terpisah: **Modern 64-bit (`LenzNode-modern-arm64-v8a.apk`)** dan **Lama 32-bit (`LenzNode-lama-armeabi-v7a.apk`)** dengan `targetSdkVersion = 28` agar terminal Ubuntu bebas menjalankan binary hasil `apt install`.
+  * Mempertahankan desain tema *Obsidian Dark glassmorphism* ArcZNode secara penuh dengan ikon resmi baru pada launcher dan header aplikasi, serta transisi otomatis ke *WebView* berakselerasi perangkat keras (dukungan WebSocket, unggah/unduh berkas File Manager, keyboard terminal `adjustResize`, dan tombol kembali).
+  * **Keamanan & Anti-Decompilation**: R8 minification & resource shrinking aktif di rilis (`isMinifyEnabled = true`), `android:allowBackup="false"`, debugging WebView dinonaktifkan di build rilis, serta aset runtime diproteksi di dalam `assets/arcznode-bundle.dat` (JS/HTML terobfuskasi + ZIP ter-XOR).
+  * Menambahkan **Native Hardware Bridge** (`127.0.0.1:48080`) di aplikasi Android beserta dukungan `ARCZ_BRIDGE_URL` pada `panel/server.js` untuk membaca status baterai, suhu, menyalakan senter (*torch*), getar, dan wakelock secara langsung ketika akses `/sys` dibatasi di dalam PRoot.
+  * Menyediakan dukungan dua arsitektur dalam split APK terpisah: **Modern 64-bit (`ArcZNode-modern-arm64-v8a.apk`)** dan **Lama 32-bit (`ArcZNode-lama-armeabi-v7a.apk`)** dengan `targetSdkVersion = 28` agar terminal Ubuntu bebas menjalankan binary hasil `apt install`.
 * **Otomatisasi Build & Packaging GitHub Actions (`.github/workflows/build-apk.yml`)**:
-  * Menambahkan skrip `android-app/scripts/fetch-android-bins.sh` untuk mengunduh, memverifikasi SHA256, mengekstrak `proot` (+ `libtalloc`, `libandroid-shmem`) dari Termux APT dan `busybox-static` dari Alpine Linux, melakukan patching ELF `DT_NEEDED`/`RUNPATH` agar kompatibel dengan `jniLibs`, mengobfuskasi `panel/`, serta membungkus runtime ke `assets/lenznode-bundle.dat`.
+  * Menambahkan skrip `android-app/scripts/fetch-android-bins.sh` untuk mengunduh, memverifikasi SHA256, mengekstrak `proot` (+ `libtalloc`, `libandroid-shmem`) dari Termux APT dan `busybox-static` dari Alpine Linux, melakukan patching ELF `DT_NEEDED`/`RUNPATH` agar kompatibel dengan `jniLibs`, mengobfuskasi `panel/`, serta membungkus runtime ke `assets/arcznode-bundle.dat`.
   * Menjalankan unit test JVM, Android Lint, build & penandatanganan kedua split APK rilis, verifikasi isi APK via `aapt2`, `apksigner`, dan `dexdump`, lalu mengunggah hasil APK sebagai GitHub Actions Artifacts / GitHub Release.
 
 ### Stability & Anti-Signal 9 Optimization (Termux)
@@ -178,7 +189,7 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 
 ### Features
 * **1-Click Headless Remote OTA Update (Pembaruan Jarak Jauh)**:
-  * Pengguna kini dapat memperbarui seluruh sistem LenzNode langsung dari Web Dashboard tanpa perlu membuka atau menyentuh aplikasi Termux di smartphone (*100% headless & remote friendly*).
+  * Pengguna kini dapat memperbarui seluruh sistem ArcZNode langsung dari Web Dashboard tanpa perlu membuka atau menyentuh aplikasi Termux di smartphone (*100% headless & remote friendly*).
   * Tombol interaktif **"Perbarui Sekarang (1-Klik)"** terintegrasi langsung pada banner notifikasi rilis baru dan menu **Pengaturan ➜ Sistem**.
   * Endpoint API backend `/api/system/update/check` dan `/api/system/update/apply` yang mengeksekusi git fetch & reset aman ke repositori GitHub resmi.
   * **Auto Backup & Restore Kredensial**: File autentikasi akun pengguna (`auth.json`) dicadangkan dan dipulihkan secara otomatis selama proses update, sehingga kata sandi dashboard tidak akan pernah ter-reset.
@@ -206,25 +217,25 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 ## v2.2.2 (2026-11-23)
 
 ### Features
-* **Perintah CLI Global `lenz`**: Seluruh perintah operasional server kini dapat dipanggil langsung dari direktori mana saja di terminal Termux maupun Linux:
-  * `lenz update` : Memeriksa dan memperbarui LenzNode ke versi terbaru dari GitHub secara otomatis.
-  * `lenz status` : Menampilkan ringkasan status web panel, SSH, tunnel, dan apps.
-  * `lenz restart` : Memulai ulang seluruh layanan server.
-  * `lenz stop` : Menghentikan layanan yang sedang aktif.
-  * `lenz logs` : Menampilkan streaming live logs server.
-* **Auto-Register Symlink di PATH**: Menambahkan mekanisme *self-healing* di `start.sh` dan `install.sh` yang otomatis mendaftarkan symlink `lenz` dan `lenznode` ke `$PREFIX/bin` (Termux) atau `/usr/local/bin` (Linux) saat server pertama kali dijalankan.
+* **Perintah CLI Global `arcz`**: Seluruh perintah operasional server kini dapat dipanggil langsung dari direktori mana saja di terminal Termux maupun Linux:
+  * `arcz update` : Memeriksa dan memperbarui ArcZNode ke versi terbaru dari GitHub secara otomatis.
+  * `arcz status` : Menampilkan ringkasan status web panel, SSH, tunnel, dan apps.
+  * `arcz restart` : Memulai ulang seluruh layanan server.
+  * `arcz stop` : Menghentikan layanan yang sedang aktif.
+  * `arcz logs` : Menampilkan streaming live logs server.
+* **Auto-Register Symlink di PATH**: Menambahkan mekanisme *self-healing* di `start.sh` dan `install.sh` yang otomatis mendaftarkan symlink `arcz` dan `arcznode` ke `$PREFIX/bin` (Termux) atau `/usr/local/bin` (Linux) saat server pertama kali dijalankan.
 
 ### Improvements & UI Polish
 * **Peningkatan Visibilitas Ikon Immich**: Memperbarui stroke SVG aplikasi Immich ke warna Indigo terang (`#818CF8`) dan menambahkan latar belakang *glass tint* berdimensi (`rgba(99, 102, 241, 0.16)`) dengan garis tepi halus (`rgba(129, 140, 248, 0.32)`). Ikon kini tampak menyala, berdimensi, dan terbaca sangat jelas pada mode gelap maupun mode terang di layar HP.
 * **Harmonisasi Palet Warna Tile Apps**: Menyelaraskan aksen warna dan depth kartu aplikasi pada App Center Hub (Nextcloud di `#38BDF8`, 9Router di `#F472B6`, dan Immich di `#818CF8`).
-* **Pembaruan Pesan Saran Update**: Memperbarui petunjuk notifikasi update startup agar menyarankan perintah ringkas `lenz update`.
+* **Pembaruan Pesan Saran Update**: Memperbarui petunjuk notifikasi update startup agar menyarankan perintah ringkas `arcz update`.
 
 ---
 
 ## v2.2.1 (2026-11-23)
 
 ### Features
-* **Ekspansi Katalog App Center (Nextcloud & Immich)**: Menambahkan dua aplikasi self-hosted populer ke katalog resmi LenzNode:
+* **Ekspansi Katalog App Center (Nextcloud & Immich)**: Menambahkan dua aplikasi self-hosted populer ke katalog resmi ArcZNode:
   * **Nextcloud** (Port 8088): Platform cloud storage, sinkronisasi berkas antar-perangkat, kalender, dan kolaborasi mandiri.
   * **Immich** (Port 2283): Solusi backup foto & video mandiri berkinerja tinggi sebagai alternatif Google Photos dengan timeline cerdas.
 * **Modal Instalasi & Progress Bar Dinamis**: Antarmuka web instalasi aplikasi kini dilengkapi indikator persentase dinamis, streaming log pemasangan real-time, dan status dot indikator hidup/mati.

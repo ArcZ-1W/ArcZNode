@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "com.lenznode.app"
+    namespace = "com.arcznode.app"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.lenznode.app"
+        applicationId = "com.arcznode.app"
         minSdk = 24
         targetSdk = 28
-        versionCode = 237
-        versionName = "2.3.2"
+        versionCode = 300
+        versionName = "3.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -28,12 +28,12 @@ android {
 
     signingConfigs {
         create("release") {
-            val ksPath = System.getenv("LENZ_KEYSTORE_PATH")
+            val ksPath = System.getenv("ARCZ_KEYSTORE_PATH")
             if (!ksPath.isNullOrBlank()) {
                 storeFile = file(ksPath)
-                storePassword = System.getenv("LENZ_KEYSTORE_PASS") ?: ""
-                keyAlias = System.getenv("LENZ_KEY_ALIAS") ?: "lenznode"
-                keyPassword = System.getenv("LENZ_KEY_PASS") ?: storePassword
+                storePassword = System.getenv("ARCZ_KEYSTORE_PASS") ?: ""
+                keyAlias = System.getenv("ARCZ_KEY_ALIAS") ?: "arcznode"
+                keyPassword = System.getenv("ARCZ_KEY_PASS") ?: storePassword
             } else {
                 val debugCfg = signingConfigs.getByName("debug")
                 storeFile = debugCfg.storeFile

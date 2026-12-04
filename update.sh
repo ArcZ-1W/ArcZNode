@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # ==============================================================================
-# Lenz Mini Server — Universal Auto Update Script
-# Author / Developer: Lenz
+# ArcZ Mini Server — Universal Auto Update Script
+# Author / Developer: ArcZ
 # Bekerja untuk instalasi Git Clone maupun download ZIP manual
 # ==============================================================================
 
@@ -13,11 +13,11 @@ RED='\033[0;31m'
 NC='\033[0m'
 
 echo -e "${CYAN}======================================================${NC}"
-echo -e "${CYAN}       LENZ MINI SERVER — AUTO UPDATE SYSTEM          ${NC}"
+echo -e "${CYAN}       ARCZ MINI SERVER — AUTO UPDATE SYSTEM          ${NC}"
 echo -e "${CYAN}======================================================${NC}"
 
-REPO_URL="https://github.com/Lenzx999/LenzNode.git"
-ZIP_URL="https://github.com/Lenzx999/LenzNode/archive/refs/heads/main.zip"
+REPO_URL="https://github.com/ArcZ-1W/ArcZNode.git"
+ZIP_URL="https://github.com/ArcZ-1W/ArcZNode/archive/refs/heads/main.zip"
 
 export PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
 [ -z "$HOME" ] || [ "$HOME" = "/" ] || [ "$HOME" = "/root" ] && [ -d "/data/data/com.termux/files/home" ] && export HOME="/data/data/com.termux/files/home"
@@ -25,12 +25,12 @@ export PATH="/data/data/com.termux/files/usr/bin:$PREFIX/bin:$PATH"
 
 if [ -f "./panel/server.js" ]; then
     SERVER_DIR="$(pwd)"
-elif [ -d "$HOME/LenzNode" ]; then
-    SERVER_DIR="$HOME/LenzNode"
+elif [ -d "$HOME/ArcZNode" ]; then
+    SERVER_DIR="$HOME/ArcZNode"
 elif [ -d "$HOME/panel" ]; then
     SERVER_DIR="$HOME/panel"
 else
-    SERVER_DIR="$HOME/LenzNode"
+    SERVER_DIR="$HOME/ArcZNode"
     mkdir -p "$SERVER_DIR"
 fi
 
@@ -81,7 +81,7 @@ fi
 # Metode 3: Jika tidak ada Git atau Git gagal (Download ZIP langsung via wget / curl)
 if [ "$UPDATED" = false ]; then
     echo -e "${YELLOW}>> Mengunduh paket update langsung via ZIP...${NC}"
-    TEMP_ZIP="$HOME/lenz_update_temp.zip"
+    TEMP_ZIP="$HOME/arcz_update_temp.zip"
     rm -f "$TEMP_ZIP" 2>/dev/null || true
 
     if command -v wget >/dev/null 2>&1; then
@@ -99,10 +99,10 @@ if [ "$UPDATED" = false ]; then
             unzip -q -o "$TEMP_ZIP" -d "$HOME" 2>/dev/null || true
         fi
 
-        if [ -d "$HOME/LenzNode-main" ]; then
-            cp -rf "$HOME/LenzNode-main/"* "$SERVER_DIR/" 2>/dev/null || true
-            cp -rf "$HOME/LenzNode-main/."* "$SERVER_DIR/" 2>/dev/null || true
-            rm -rf "$HOME/LenzNode-main" "$TEMP_ZIP" 2>/dev/null || true
+        if [ -d "$HOME/ArcZNode-main" ]; then
+            cp -rf "$HOME/ArcZNode-main/"* "$SERVER_DIR/" 2>/dev/null || true
+            cp -rf "$HOME/ArcZNode-main/."* "$SERVER_DIR/" 2>/dev/null || true
+            rm -rf "$HOME/ArcZNode-main" "$TEMP_ZIP" 2>/dev/null || true
             UPDATED=true
         fi
     fi
@@ -179,9 +179,9 @@ echo -e "${GREEN}✓ Konfigurasi OpenSSH & hak akses berkas diperbarui.${NC}"
 
 echo -e "\n${BLUE}[3/3] Memulai ulang panel server...${NC}"
 export INITIAL_PASSWORD="123456"
-if command -v pm2 >/dev/null 2>&1 && (pm2 describe lenznode >/dev/null 2>&1 || pm2 describe panel >/dev/null 2>&1 || pm2 describe lenz-panel >/dev/null 2>&1); then
-    pm2 restart lenznode --update-env 2>/dev/null || pm2 restart panel --update-env 2>/dev/null || pm2 restart lenz-panel --update-env 2>/dev/null
-    echo -e "${GREEN}✓ Layanan PM2 lenznode berhasil dimuat ulang dengan environment terbaru!${NC}"
+if command -v pm2 >/dev/null 2>&1 && (pm2 describe arcznode >/dev/null 2>&1 || pm2 describe panel >/dev/null 2>&1 || pm2 describe arcz-panel >/dev/null 2>&1); then
+    pm2 restart arcznode --update-env 2>/dev/null || pm2 restart panel --update-env 2>/dev/null || pm2 restart arcz-panel --update-env 2>/dev/null
+    echo -e "${GREEN}✓ Layanan PM2 arcznode berhasil dimuat ulang dengan environment terbaru!${NC}"
 else
     pkill -f "node.*panel/server.js" 2>/dev/null || true
     sleep 1
@@ -194,5 +194,5 @@ else
 fi
 
 echo -e "\n${GREEN}======================================================${NC}"
-echo -e "${GREEN}  ✓ UPDATE SELESAI! Lenz Mini Server siap digunakan.  ${NC}"
+echo -e "${GREEN}  ✓ UPDATE SELESAI! ArcZ Mini Server siap digunakan.  ${NC}"
 echo -e "${GREEN}======================================================${NC}\n"

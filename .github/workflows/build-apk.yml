@@ -1,4 +1,4 @@
-name: Build LenzNode Android APKs
+name: Build ArcZNode Android APKs
 
 on:
   push:
@@ -76,11 +76,11 @@ jobs:
       - name: Verify bootstrap assets & encrypted bundle
         run: |
           set -euo pipefail
-          test -s android-app/app/src/main/assets/bootstrap/setup-lenznode.sh
-          test -s android-app/app/src/main/assets/bootstrap/start-lenznode-app.sh
-          test -s android-app/app/src/main/assets/bootstrap/lenz-pkg.js
-          test -s android-app/app/src/main/assets/lenznode-bundle.dat
-          ! test -e android-app/app/src/main/assets/lenznode-bundle
+          test -s android-app/app/src/main/assets/bootstrap/setup-arcznode.sh
+          test -s android-app/app/src/main/assets/bootstrap/start-arcznode-app.sh
+          test -s android-app/app/src/main/assets/bootstrap/arcz-pkg.js
+          test -s android-app/app/src/main/assets/arcznode-bundle.dat
+          ! test -e android-app/app/src/main/assets/arcznode-bundle
           ! test -e android-app/app/src/main/jniLibs
 
       - name: Run JVM unit tests
@@ -93,35 +93,35 @@ jobs:
 
       - name: Prepare Release Keystore & Build Split APKs
         env:
-          LENZ_KEYSTORE_BASE64: ${{ secrets.LENZ_KEYSTORE_BASE64 }}
-          LENZ_KEYSTORE_PASS: ${{ secrets.LENZ_KEYSTORE_PASS }}
-          LENZ_KEY_ALIAS: ${{ secrets.LENZ_KEY_ALIAS }}
-          LENZ_KEY_PASS: ${{ secrets.LENZ_KEY_PASS }}
+          ARCZ_KEYSTORE_BASE64: ${{ secrets.ARCZ_KEYSTORE_BASE64 }}
+          ARCZ_KEYSTORE_PASS: ${{ secrets.ARCZ_KEYSTORE_PASS }}
+          ARCZ_KEY_ALIAS: ${{ secrets.ARCZ_KEY_ALIAS }}
+          ARCZ_KEY_PASS: ${{ secrets.ARCZ_KEY_PASS }}
         run: |
           set -euo pipefail
-          KEYSTORE_PATH="/tmp/lenznode-release.jks"
-          if [ -n "$LENZ_KEYSTORE_BASE64" ]; then
-            echo "$LENZ_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
-            KS_PASS="${LENZ_KEYSTORE_PASS}"
-            KEY_ALIAS="${LENZ_KEY_ALIAS}"
-            KEY_PASS="${LENZ_KEY_PASS:-$LENZ_KEYSTORE_PASS}"
+          KEYSTORE_PATH="/tmp/arcznode-release.jks"
+          if [ -n "$ARCZ_KEYSTORE_BASE64" ]; then
+            echo "$ARCZ_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+            KS_PASS="${ARCZ_KEYSTORE_PASS}"
+            KEY_ALIAS="${ARCZ_KEY_ALIAS}"
+            KEY_PASS="${ARCZ_KEY_PASS:-$ARCZ_KEYSTORE_PASS}"
           else
-            KS_PASS="lenznode-ci-keystore"
-            KEY_ALIAS="lenznode"
-            KEY_PASS="lenznode-ci-keystore"
+            KS_PASS="arcznode-ci-keystore"
+            KEY_ALIAS="arcznode"
+            KEY_PASS="arcznode-ci-keystore"
             keytool -genkeypair -v \
               -keystore "$KEYSTORE_PATH" \
               -storepass "$KS_PASS" \
               -keypass "$KEY_PASS" \
               -alias "$KEY_ALIAS" \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=LenzNode, OU=Mobile, O=Lenz, L=Jakarta, C=ID"
+              -dname "CN=ArcZNode, OU=Mobile, O=ArcZ, L=Jakarta, C=ID"
           fi
 
-          export LENZ_KEYSTORE_PATH="$KEYSTORE_PATH"
-          export LENZ_KEYSTORE_PASS="$KS_PASS"
-          export LENZ_KEY_ALIAS="$KEY_ALIAS"
-          export LENZ_KEY_PASS="$KEY_PASS"
+          export ARCZ_KEYSTORE_PATH="$KEYSTORE_PATH"
+          export ARCZ_KEYSTORE_PASS="$KS_PASS"
+          export ARCZ_KEY_ALIAS="$KEY_ALIAS"
+          export ARCZ_KEY_PASS="$KEY_PASS"
 
           (cd android-app && ./gradlew assembleRelease --no-daemon)
 
@@ -145,8 +145,8 @@ jobs:
               "$aligned"
           }
 
-          package_apk "arm64-v8a" "LenzNode-arm64-v8a.apk"
-          package_apk "armeabi-v7a" "LenzNode-armeabi-v7a.apk"
+          package_apk "arm64-v8a" "ArcZNode-arm64-v8a.apk"
+          package_apk "armeabi-v7a" "ArcZNode-armeabi-v7a.apk"
           rm -f "$KEYSTORE_PATH" /tmp/*-aligned.apk
 
       - name: Verify Output APKs (Manifest, Bootstrap, Encrypted Bundle, R8 Classes, Signature)
@@ -161,49 +161,49 @@ jobs:
 
             local badging
             badging="$("$BUILD_TOOLS/aapt2" dump badging "$apk_path")"
-            echo "$badging" | grep -F "package: name='com.lenznode.app'"
+            echo "$badging" | grep -F "package: name='com.arcznode.app'"
             echo "$badging" | grep -F "sdkVersion:'24'"
             echo "$badging" | grep -F "targetSdkVersion:'28'"
 
             local contents
             contents="$(unzip -l "$apk_path")"
             echo "$contents" | grep -F "classes.dex"
-            echo "$contents" | grep -F "assets/bootstrap/setup-lenznode.sh"
-            echo "$contents" | grep -F "assets/bootstrap/start-lenznode-app.sh"
-            echo "$contents" | grep -F "assets/bootstrap/lenz-pkg.js"
-            echo "$contents" | grep -F "assets/lenznode-bundle.dat"
-            if echo "$contents" | grep -F "assets/lenznode-bundle/"; then
-              echo "ERROR: Unencrypted plain assets/lenznode-bundle/ found inside $apk_path" >&2
+            echo "$contents" | grep -F "assets/bootstrap/setup-arcznode.sh"
+            echo "$contents" | grep -F "assets/bootstrap/start-arcznode-app.sh"
+            echo "$contents" | grep -F "assets/bootstrap/arcz-pkg.js"
+            echo "$contents" | grep -F "assets/arcznode-bundle.dat"
+            if echo "$contents" | grep -F "assets/arcznode-bundle/"; then
+              echo "ERROR: Unencrypted plain assets/arcznode-bundle/ found inside $apk_path" >&2
               exit 1
             fi
             if echo "$contents" | grep -F "libproot.so"; then
               echo "ERROR: Unexpected legacy PRoot binary inside $apk_path" >&2
               exit 1
             fi
-            if "$BUILD_TOOLS/dexdump" -f "$apk_path" | grep -q "Lcom/lenznode/app/runtime/RootfsManager;"; then
+            if "$BUILD_TOOLS/dexdump" -f "$apk_path" | grep -q "Lcom/arcznode/app/runtime/RootfsManager;"; then
               echo "ERROR: Expected R8 obfuscation/repackaging in release APK" >&2
               exit 1
             fi
           }
 
-          verify_apk "dist/LenzNode-arm64-v8a.apk"
-          verify_apk "dist/LenzNode-armeabi-v7a.apk"
+          verify_apk "dist/ArcZNode-arm64-v8a.apk"
+          verify_apk "dist/ArcZNode-armeabi-v7a.apk"
           ls -lh dist/
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: lenznode-android-apks
+          name: arcznode-android-apks
           path: |
-            dist/LenzNode-arm64-v8a.apk
-            dist/LenzNode-armeabi-v7a.apk
+            dist/ArcZNode-arm64-v8a.apk
+            dist/ArcZNode-armeabi-v7a.apk
           if-no-files-found: error
 
       - name: Upload Test & Lint Reports on Failure
         if: failure()
         uses: actions/upload-artifact@v6
         with:
-          name: lenznode-android-reports
+          name: arcznode-android-reports
           path: |
             android-app/app/build/reports/
             android-app/app/build/test-results/
@@ -214,5 +214,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/LenzNode-arm64-v8a.apk
-            dist/LenzNode-armeabi-v7a.apk
+            dist/ArcZNode-arm64-v8a.apk
+            dist/ArcZNode-armeabi-v7a.apk

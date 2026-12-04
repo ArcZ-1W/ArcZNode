@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 # ==============================================================================
-# LenzNode — Unified Launcher & Manager (Native Termux Edition)
+# ArcZNode — Unified Launcher & Manager (Native Termux Edition)
 # Mengelola: Web Dashboard Panel (Port 8080), SSH Server (Port 2222), & Cloudflare Tunnel
 # 100% Native Termux — Ringan, Cepat, Tanpa PRootDistro (Zero Overhead)
 # ==============================================================================
@@ -16,7 +16,7 @@ GRAY='\033[0;90m'
 NC='\033[0m'
 
 # Anti-recursion guard: Mencegah eksekusi ganda jika dipanggil kembali oleh subshell
-if [ "$_LENZNODE_RUNNING" = "1" ] && [ -z "$1" ]; then
+if [ "$_ARCZNODE_RUNNING" = "1" ] && [ -z "$1" ]; then
     exit 0
 fi
 
@@ -34,15 +34,15 @@ export NODE_OPTIONS="--max-old-space-size=128 ${NODE_OPTIONS:-}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ -f "$DIR/panel/server.js" ]; then
     SERVER_DIR="$DIR"
-elif [ -d "$HOME/LenzNode" ]; then
-    SERVER_DIR="$HOME/LenzNode"
+elif [ -d "$HOME/ArcZNode" ]; then
+    SERVER_DIR="$HOME/ArcZNode"
 elif [ -d "$HOME/panel" ]; then
     SERVER_DIR="$HOME/panel"
 else
     SERVER_DIR="$DIR"
 fi
 
-# Auto-register perintah CLI global 'lenz' & 'lenznode' ke PATH sistem
+# Auto-register perintah CLI global 'arcz' & 'arcznode' ke PATH sistem
 register_cli_symlinks() {
     local target="$SERVER_DIR/start.sh"
     [ -f "$target" ] || return 0
@@ -52,8 +52,8 @@ register_cli_symlinks() {
     [ -d "/usr/local/bin" ] && bin_dirs+=("/usr/local/bin")
     for bdir in "${bin_dirs[@]}"; do
         if [ -w "$bdir" ]; then
-            [ ! -L "$bdir/lenz" ] || [ "$(readlink "$bdir/lenz" 2>/dev/null)" != "$target" ] && ln -sf "$target" "$bdir/lenz" 2>/dev/null || true
-            [ ! -L "$bdir/lenznode" ] || [ "$(readlink "$bdir/lenznode" 2>/dev/null)" != "$target" ] && ln -sf "$target" "$bdir/lenznode" 2>/dev/null || true
+            [ ! -L "$bdir/arcz" ] || [ "$(readlink "$bdir/arcz" 2>/dev/null)" != "$target" ] && ln -sf "$target" "$bdir/arcz" 2>/dev/null || true
+            [ ! -L "$bdir/arcznode" ] || [ "$(readlink "$bdir/arcznode" 2>/dev/null)" != "$target" ] && ln -sf "$target" "$bdir/arcznode" 2>/dev/null || true
         fi
     done
 }
@@ -166,7 +166,7 @@ check_and_apply_update() {
     [ "$1" = "manual" ] || [ "$1" = "force" ] && IS_MANUAL_TRIGGER=1
 
     # Cegah loop jika skrip baru saja di-update dan dieksekusi ulang
-    if [ "$_LENZNODE_UPDATED" = "1" ]; then
+    if [ "$_ARCZNODE_UPDATED" = "1" ]; then
         local CUR_COMMIT=$(git -C "$SERVER_DIR" rev-parse --short HEAD 2>/dev/null || echo "latest")
         echo -e "  ${CYAN}│${NC}  ${GREEN}✓${NC}  update      ${GREEN}sistem sudah versi terbaru (${CUR_COMMIT})${NC}"
         return 0
@@ -175,7 +175,7 @@ check_and_apply_update() {
     repair_termux_libs
 
     local GIT_DIR="$SERVER_DIR/.git"
-    local REPO_URL="https://github.com/Lenzx999/LenzNode.git"
+    local REPO_URL="https://github.com/ArcZ-1W/ArcZNode.git"
     local CUR_VERSION="2.1.0"
     [ -f "$SERVER_DIR/version.json" ] && CUR_VERSION=$(grep -oE '"version":\s*"[^"]+"' "$SERVER_DIR/version.json" 2>/dev/null | cut -d'"' -f4)
 
@@ -212,16 +212,16 @@ check_and_apply_update() {
 
                     echo -e "  ${CYAN}│${NC}  ${GREEN}✓${NC}  update      ${GREEN}berhasil diperbarui ke versi terbaru (${REMOTE_HASH})!${NC}"
 
-                    if command -v pm2 >/dev/null 2>&1 && pm2 describe lenznode >/dev/null 2>&1; then
-                        pm2 restart lenznode >/dev/null 2>&1 || true
-                        echo -e "  ${CYAN}│${NC}  ${GREEN}✓${NC}  service     ${GREEN}layanan PM2 lenznode berhasil dimuat ulang${NC}"
+                    if command -v pm2 >/dev/null 2>&1 && pm2 describe arcznode >/dev/null 2>&1; then
+                        pm2 restart arcznode >/dev/null 2>&1 || true
+                        echo -e "  ${CYAN}│${NC}  ${GREEN}✓${NC}  service     ${GREEN}layanan PM2 arcznode berhasil dimuat ulang${NC}"
                     fi
                     return 0
                 else
                     # Skenario B: Pengguna menjalankan startup normal './start.sh' -> Berikan notifikasi dinamis & saran update
                     echo -e "  ${CYAN}│${NC}  ${YELLOW}⬆${NC}  update      ${YELLOW}${BOLD}TERSEDIA PEMBARUAN!${NC} (${LOCAL_HASH:-lama} ➜ ${GREEN}${REMOTE_HASH}${NC})"
-                    echo -e "  ${CYAN}│${NC}  ${YELLOW}ℹ${NC}              Ketik '${BOLD}lenz update${NC}' untuk memperbarui sistem."
-                    [ -f "$PANEL_LOG" ] && echo "[$(date '+%H.%M.%S' 2>/dev/null || echo '00:00:00')] [UPDATE] Pembaruan terdeteksi di GitHub (${LOCAL_HASH:-lama} -> ${REMOTE_HASH}). Ketik lenz update untuk memperbarui." >> "$PANEL_LOG" 2>/dev/null || true
+                    echo -e "  ${CYAN}│${NC}  ${YELLOW}ℹ${NC}              Ketik '${BOLD}arcz update${NC}' untuk memperbarui sistem."
+                    [ -f "$PANEL_LOG" ] && echo "[$(date '+%H.%M.%S' 2>/dev/null || echo '00:00:00')] [UPDATE] Pembaruan terdeteksi di GitHub (${LOCAL_HASH:-lama} -> ${REMOTE_HASH}). Ketik arcz update untuk memperbarui." >> "$PANEL_LOG" 2>/dev/null || true
                     return 0
                 fi
             elif [ -n "$REMOTE_HASH" ]; then
@@ -250,7 +250,7 @@ check_and_apply_update() {
 # -----------------------------------------------------------------------------
 start_ssh() {
     local SSH_PORT=2222
-    local SSH_PASS="${LENZ_SSH_PASS:-admin123}"
+    local SSH_PASS="${ARCZ_SSH_PASS:-admin123}"
 
     mkdir -p "$PREFIX/var/run" "$PREFIX/etc/ssh" 2>/dev/null || true
     chmod 700 "$PREFIX/etc/ssh" 2>/dev/null || true
@@ -340,21 +340,21 @@ start_panel() {
         return 1
     fi
 
-    local ENV_TUNNEL="${LENZ_ENABLE_TUNNEL:-1}"
+    local ENV_TUNNEL="${ARCZ_ENABLE_TUNNEL:-1}"
 
     if command -v pm2 >/dev/null 2>&1; then
-        if pm2 describe lenznode >/dev/null 2>&1; then
-            LENZ_ENABLE_TUNNEL="$ENV_TUNNEL" INITIAL_PASSWORD="123456" pm2 restart lenznode --update-env >/dev/null 2>&1
+        if pm2 describe arcznode >/dev/null 2>&1; then
+            ARCZ_ENABLE_TUNNEL="$ENV_TUNNEL" INITIAL_PASSWORD="123456" pm2 restart arcznode --update-env >/dev/null 2>&1
         elif pm2 describe panel >/dev/null 2>&1 && [ ! -d "$HOME/panel" ]; then
-            LENZ_ENABLE_TUNNEL="$ENV_TUNNEL" INITIAL_PASSWORD="123456" pm2 restart panel --update-env >/dev/null 2>&1
+            ARCZ_ENABLE_TUNNEL="$ENV_TUNNEL" INITIAL_PASSWORD="123456" pm2 restart panel --update-env >/dev/null 2>&1
         else
-            LENZ_ENABLE_TUNNEL="$ENV_TUNNEL" INITIAL_PASSWORD="123456" pm2 start "$SERVER_JS" --name "lenznode" --update-env --node-args="--max-old-space-size=128" --max-memory-restart 256M >/dev/null 2>&1
+            ARCZ_ENABLE_TUNNEL="$ENV_TUNNEL" INITIAL_PASSWORD="123456" pm2 start "$SERVER_JS" --name "arcznode" --update-env --node-args="--max-old-space-size=128" --max-memory-restart 256M >/dev/null 2>&1
             pm2 save >/dev/null 2>&1 || true
         fi
     else
         pkill -f "node.*/panel/server\.js" 2>/dev/null || true
         pkill -f "node server.js" 2>/dev/null || true
-        nohup env LENZ_ENABLE_TUNNEL="$ENV_TUNNEL" INITIAL_PASSWORD="123456" node --max-old-space-size=128 "$SERVER_JS" </dev/null > "$PANEL_LOG" 2>&1 &
+        nohup env ARCZ_ENABLE_TUNNEL="$ENV_TUNNEL" INITIAL_PASSWORD="123456" node --max-old-space-size=128 "$SERVER_JS" </dev/null > "$PANEL_LOG" 2>&1 &
         disown $! 2>/dev/null || true
     fi
 
@@ -383,7 +383,7 @@ start_panel() {
 
 stop_panel() {
     if command -v pm2 >/dev/null 2>&1; then
-        pm2 stop lenznode >/dev/null 2>&1 || pm2 stop panel >/dev/null 2>&1 || true
+        pm2 stop arcznode >/dev/null 2>&1 || pm2 stop panel >/dev/null 2>&1 || true
     fi
     pkill -f "node.*/panel/server\.js" 2>/dev/null || true
     pkill -f "node server.js" 2>/dev/null || true
@@ -397,7 +397,7 @@ ensure_cloudflare_tunnel() {
     local TUNNEL_FILE="$LOG_DIR/tunnel-url.txt"
     local TUNNEL_LOG="$LOG_DIR/cloudflared.log"
 
-    if [ "$LENZ_ENABLE_TUNNEL" = "0" ] || [ "$LENZ_ENABLE_TUNNEL" = "false" ]; then
+    if [ "$ARCZ_ENABLE_TUNNEL" = "0" ] || [ "$ARCZ_ENABLE_TUNNEL" = "false" ]; then
         stop_tunnel >/dev/null 2>&1 || true
         rm -f "$TUNNEL_FILE" 2>/dev/null || true
         echo -e "  ${CYAN}│${NC}  ${GRAY}○${NC}  tunnel      ${DIM}dinonaktifkan (mode lokal)${NC}"
@@ -499,7 +499,7 @@ check_real_root() {
 
 apply_root_iptables() {
     # Pasang iptables port-redirect: Port 80 -> 8080, Port 22 -> 2222
-    if [ "$LENZ_ROOT_MODE" = "1" ] && command -v su >/dev/null 2>&1; then
+    if [ "$ARCZ_ROOT_MODE" = "1" ] && command -v su >/dev/null 2>&1; then
         su -c "iptables -t nat -D PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080 2>/dev/null; iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-ports 8080 2>/dev/null; iptables -t nat -D PREROUTING -p tcp --dport 22 -j REDIRECT --to-ports 2222 2>/dev/null; iptables -t nat -A PREROUTING -p tcp --dport 22 -j REDIRECT --to-ports 2222 2>/dev/null;" 2>/dev/null || true
     fi
 }
@@ -513,17 +513,17 @@ detect_and_configure_root() {
         if [ "$arg" = "--root" ]; then
             if [ "$HAS_ROOT" = "1" ]; then
                 echo '{"enabled": true}' > "$ROOT_CONFIG_FILE" 2>/dev/null || true
-                export LENZ_ROOT_MODE="1"
+                export ARCZ_ROOT_MODE="1"
                 apply_root_iptables
                 return 0
             else
                 echo '{"enabled": false}' > "$ROOT_CONFIG_FILE" 2>/dev/null || true
-                export LENZ_ROOT_MODE="0"
+                export ARCZ_ROOT_MODE="0"
                 return 0
             fi
         elif [ "$arg" = "--non-root" ]; then
             echo '{"enabled": false}' > "$ROOT_CONFIG_FILE" 2>/dev/null || true
-            export LENZ_ROOT_MODE="0"
+            export ARCZ_ROOT_MODE="0"
             return 0
         fi
     done
@@ -533,15 +533,15 @@ detect_and_configure_root() {
         local saved_val=$(grep -oE '"enabled":\s*(true|false)' "$ROOT_CONFIG_FILE" 2>/dev/null | grep -oE '(true|false)')
         if [ "$saved_val" = "true" ]; then
             if [ "$HAS_ROOT" = "1" ]; then
-                export LENZ_ROOT_MODE="1"
+                export ARCZ_ROOT_MODE="1"
                 apply_root_iptables
                 return 0
             else
-                export LENZ_ROOT_MODE="0"
+                export ARCZ_ROOT_MODE="0"
                 return 0
             fi
         else
-            export LENZ_ROOT_MODE="0"
+            export ARCZ_ROOT_MODE="0"
             return 0
         fi
     fi
@@ -549,13 +549,13 @@ detect_and_configure_root() {
     # Jika HP BUKAN ROOT: Jangan tanyakan apa-apa! Langsung non-root aman.
     if [ "$HAS_ROOT" = "0" ]; then
         echo '{"enabled": false}' > "$ROOT_CONFIG_FILE" 2>/dev/null || true
-        export LENZ_ROOT_MODE="0"
+        export ARCZ_ROOT_MODE="0"
         return 0
     fi
 
     # Jika HP TERBUKTI ROOT (Hanya muncul sekali saat pertama kali di perangkat root):
     echo ""
-    echo -e "  ${CYAN}╭─${NC} ${BOLD}LenzNode Root Detection${NC} ${CYAN}────────────────────${NC}"
+    echo -e "  ${CYAN}╭─${NC} ${BOLD}ArcZNode Root Detection${NC} ${CYAN}────────────────────${NC}"
     echo -e "  ${CYAN}│${NC}  ${GREEN}✓ Terdeteksi akses Superuser (Magisk / KernelSU)!${NC}"
     echo -e "  ${CYAN}│${NC}  Fitur Root: Port standar (80 & 22) tanpa nomor port,"
     echo -e "  ${CYAN}│${NC}  baca sensor baterai mendalam, dan Web Terminal Root (#)."
@@ -569,12 +569,12 @@ detect_and_configure_root() {
     case "$LOWER_ROOT" in
         n|no|tidak|0|false)
             echo '{"enabled": false}' > "$ROOT_CONFIG_FILE" 2>/dev/null || true
-            export LENZ_ROOT_MODE="0"
+            export ARCZ_ROOT_MODE="0"
             echo -e "  ${CYAN}➜${NC} Memilih: ${CYAN}Mode Non-Root Standar${NC}\n"
             ;;
         *)
             echo '{"enabled": true}' > "$ROOT_CONFIG_FILE" 2>/dev/null || true
-            export LENZ_ROOT_MODE="1"
+            export ARCZ_ROOT_MODE="1"
             echo -e "  ${CYAN}➜${NC} Memilih: ${GREEN}Mode Root Penuh (Privileged)${NC}\n"
             apply_root_iptables
             ;;
@@ -586,26 +586,26 @@ detect_and_configure_root() {
 # -----------------------------------------------------------------------------
 ask_operational_mode() {
     # Lewati prompt jika sudah ditentukan via argumen atau env var
-    if [ -n "$LENZ_ENABLE_TUNNEL" ]; then
+    if [ -n "$ARCZ_ENABLE_TUNNEL" ]; then
         return 0
     fi
     if [ "$1" = "--tunnel" ] || [ "$1" = "-t" ] || [ "$2" = "--tunnel" ]; then
-        export LENZ_ENABLE_TUNNEL="1"
+        export ARCZ_ENABLE_TUNNEL="1"
         return 0
     fi
     if [ "$1" = "--local" ] || [ "$1" = "-l" ] || [ "$2" = "--local" ]; then
-        export LENZ_ENABLE_TUNNEL="0"
+        export ARCZ_ENABLE_TUNNEL="0"
         return 0
     fi
     # Jika mode daemon / background, default ke lokal bila tidak di-set
     if [ "$1" = "bg" ] || [ "$1" = "daemon" ] || [ "$1" = "-d" ] || [ "$1" = "--bg" ]; then
-        export LENZ_ENABLE_TUNNEL="${LENZ_ENABLE_TUNNEL:-1}"
+        export ARCZ_ENABLE_TUNNEL="${ARCZ_ENABLE_TUNNEL:-1}"
         return 0
     fi
 
     # Tampilan Menu Pemilihan Interaktif
     echo ""
-    echo -e "  ${CYAN}╭─${NC} ${BOLD}LenzNode Mode Selection${NC} ${CYAN}────────────────────${NC}"
+    echo -e "  ${CYAN}╭─${NC} ${BOLD}ArcZNode Mode Selection${NC} ${CYAN}────────────────────${NC}"
     echo -e "  ${CYAN}│${NC}  Pilih mode operasional server:"
     echo -e "  ${CYAN}│${NC}  ${BOLD}[1]${NC} Jalankan Lokal Saja ${DIM}(Wi-Fi / LAN, Hemat Kuota & RAM)${NC}"
     echo -e "  ${CYAN}│${NC}  ${BOLD}[2]${NC} Jalankan dengan Public Tunnel ${GREEN}(Cloudflare Online 24/7)${NC}"
@@ -621,20 +621,20 @@ ask_operational_mode() {
 
     case "$LOWER_CHOICE" in
         2|y|ya|iya|yes|tunnel|t|true|on)
-            export LENZ_ENABLE_TUNNEL="1"
+            export ARCZ_ENABLE_TUNNEL="1"
             echo -e "  ${CYAN}➜${NC} Memilih mode: ${GREEN}Public Tunnel Cloudflare${NC}\n"
             ;;
         *)
-            export LENZ_ENABLE_TUNNEL="0"
+            export ARCZ_ENABLE_TUNNEL="0"
             echo -e "  ${CYAN}➜${NC} Memilih mode: ${CYAN}Lokal Saja (Wi-Fi / LAN)${NC}\n"
             ;;
     esac
 }
 
 export_error_log() {
-    local REPORT_FILE="$LOG_DIR/LenzNode-Error.log"
+    local REPORT_FILE="$LOG_DIR/ArcZNode-Error.log"
     echo "========================================================" > "$REPORT_FILE"
-    echo "  LENZNODE CRASH & ERROR REPORT FOR DEVELOPER" >> "$REPORT_FILE"
+    echo "  ARCZNODE CRASH & ERROR REPORT FOR DEVELOPER" >> "$REPORT_FILE"
     echo "  Waktu       : $(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo 'Unknown')" >> "$REPORT_FILE"
     echo "  Android SDK : $(getprop ro.build.version.sdk 2>/dev/null || echo 'Unknown')" >> "$REPORT_FILE"
     echo "  Arsitektur  : $(uname -m 2>/dev/null || echo 'Unknown')" >> "$REPORT_FILE"
@@ -653,7 +653,7 @@ export_error_log() {
     local EXPORTED=""
     for dl in "/sdcard/Download" "/storage/emulated/0/Download" "$HOME/storage/downloads"; do
         if [ -d "$dl" ]; then
-            cp -f "$REPORT_FILE" "$dl/LenzNode-Error.log" 2>/dev/null && EXPORTED="$dl/LenzNode-Error.log" && break
+            cp -f "$REPORT_FILE" "$dl/ArcZNode-Error.log" 2>/dev/null && EXPORTED="$dl/ArcZNode-Error.log" && break
         fi
     done
     if [ -n "$EXPORTED" ]; then
@@ -665,11 +665,11 @@ export_error_log() {
 }
 
 start_all() {
-    if [ "$_LENZNODE_STARTING" = "1" ]; then
+    if [ "$_ARCZNODE_STARTING" = "1" ]; then
         return 0
     fi
-    export _LENZNODE_STARTING=1
-    export _LENZNODE_RUNNING=1
+    export _ARCZNODE_STARTING=1
+    export _ARCZNODE_RUNNING=1
 
     detect_and_configure_root "$@"
 
@@ -684,8 +684,8 @@ start_all() {
             local FILE_MTIME=$(date -r "$LOCK_FILE" +%s 2>/dev/null || echo 0)
             local AGE=$((NOW - FILE_MTIME))
             if [ "$AGE" -le 60 ] && [ "$AGE" -ge 0 ]; then
-                echo -e "  ${CYAN}│${NC}  ${YELLOW}ℹ${NC}  LenzNode sedang berjalan oleh PID ${RUNNING_PID}."
-                unset _LENZNODE_STARTING
+                echo -e "  ${CYAN}│${NC}  ${YELLOW}ℹ${NC}  ArcZNode sedang berjalan oleh PID ${RUNNING_PID}."
+                unset _ARCZNODE_STARTING
                 return 0
             fi
         fi
@@ -697,7 +697,7 @@ start_all() {
         local LAST_TIME=$(cat "$LAST_START_FILE" 2>/dev/null || echo 0)
         local DIFF=$((NOW - LAST_TIME))
         if [ "$DIFF" -ge 0 ] && [ "$DIFF" -lt 4 ]; then
-            unset _LENZNODE_STARTING
+            unset _ARCZNODE_STARTING
             return 0
         fi
     fi
@@ -709,7 +709,7 @@ start_all() {
     command -v termux-wake-lock >/dev/null 2>&1 && termux-wake-lock 2>/dev/null || true
 
     echo ""
-    echo -e "  ${CYAN}╭─${NC} ${BOLD}LenzNode${NC} ${CYAN}───────────��──────────────────${NC}"
+    echo -e "  ${CYAN}╭─${NC} ${BOLD}ArcZNode${NC} ${CYAN}───────────��──────────────────${NC}"
 
     check_and_apply_update "$@"
 
@@ -723,7 +723,7 @@ start_all() {
 
     LOCAL_IP=$(get_local_ip)
     TUNNEL_URL=""
-    if [ "$LENZ_ENABLE_TUNNEL" = "1" ]; then
+    if [ "$ARCZ_ENABLE_TUNNEL" = "1" ]; then
         if [ -f "$TUNNEL_FILE" ]; then
             TUNNEL_URL=$(cat "$TUNNEL_FILE" 2>/dev/null | tr -d ' \r\n')
             [ "$TUNNEL_URL" = "https://dashboard.pinggy.io" ] && TUNNEL_URL=""
@@ -735,7 +735,7 @@ start_all() {
 
     echo -e "  ${CYAN}│${NC}"
     if [ "$PANEL_RES" = "0" ]; then
-        if [ "$LENZ_ROOT_MODE" = "1" ]; then
+        if [ "$ARCZ_ROOT_MODE" = "1" ]; then
             echo -e "  ${CYAN}│${NC}  ${CYAN}➜${NC}  ${BOLD}Local (HP ini):${NC}         http://127.0.0.1:${PANEL_PORT:-8080}/ ${DIM}(atau http://127.0.0.1/)${NC}"
             if [ "$LOCAL_IP" != "127.0.0.1" ]; then
                 echo -e "  ${CYAN}│${NC}  ${CYAN}➜${NC}  ${BOLD}Network (Wi-Fi/LAN):${NC}    ${GREEN}http://${LOCAL_IP}/${NC} ${DIM}(Port 80 Standar & :8080)${NC}"
@@ -752,7 +752,7 @@ start_all() {
             fi
             echo -e "  ${CYAN}│${NC}  ${CYAN}➜${NC}  ${BOLD}SSH Server:${NC}             Port 2222 ${DIM}(Non-Root Standar)${NC}"
         fi
-        if [ "$LENZ_ENABLE_TUNNEL" = "1" ]; then
+        if [ "$ARCZ_ENABLE_TUNNEL" = "1" ]; then
             if [ -n "$TUNNEL_URL" ]; then
                 echo -e "  ${CYAN}│${NC}  ${CYAN}➜${NC}  ${BOLD}Public (Internet Luar):${NC} ${GREEN}${TUNNEL_URL}${NC}"
             else
@@ -770,13 +770,13 @@ start_all() {
     fi
 
     rm -f "$LOCK_FILE" 2>/dev/null || true
-    unset _LENZNODE_STARTING
+    unset _ARCZNODE_STARTING
 }
 
 stop_all() {
     rm -f "$LOG_DIR/.start.lock" "$LOG_DIR/.last_start" 2>/dev/null || true
     echo ""
-    echo -e "  ${CYAN}╭─${NC} ${BOLD}LenzNode${NC} ${CYAN}──────────────────────────────${NC}"
+    echo -e "  ${CYAN}╭─${NC} ${BOLD}ArcZNode${NC} ${CYAN}──────────────────────────────${NC}"
     stop_panel
     stop_ssh
     stop_tunnel
@@ -785,7 +785,7 @@ stop_all() {
 
 status_all() {
     echo ""
-    echo -e "  ${CYAN}╭─${NC} ${BOLD}LenzNode${NC} ${CYAN}──────────────────────────────${NC}"
+    echo -e "  ${CYAN}╭─${NC} ${BOLD}ArcZNode${NC} ${CYAN}──────────────────────────────${NC}"
     LOCAL_IP=$(get_local_ip)
     is_port_active "${PANEL_PORT:-8080}" && echo -e "  ${CYAN}│${NC}  ${GREEN}●${NC}  panel       ${DIM}port ${PANEL_PORT:-8080}${NC}" || echo -e "  ${CYAN}│${NC}  ${GRAY}○${NC}  panel       ${DIM}stopped${NC}"
     is_port_active 2222 && echo -e "  ${CYAN}│${NC}  ${GREEN}●${NC}  ssh         ${DIM}port 2222${NC}" || echo -e "  ${CYAN}│${NC}  ${GRAY}○${NC}  ssh         ${DIM}stopped${NC}"
@@ -836,14 +836,14 @@ case "$1" in
         ;;
     report|error|error-log)
         echo ""
-        echo -e "  ${CYAN}╭─${NC} ${BOLD}LenzNode Error Report${NC} ${CYAN}──────────────────${NC}"
+        echo -e "  ${CYAN}╭─${NC} ${BOLD}ArcZNode Error Report${NC} ${CYAN}──────────────────${NC}"
         export_error_log
         echo -e "  ${CYAN}╰───────────────────────────────────────────${NC}\n"
         exit 0
         ;;
     update)
         echo ""
-        echo -e "  ${CYAN}╭─${NC} ${BOLD}LenzNode Update${NC} ${CYAN}───────────────────────${NC}"
+        echo -e "  ${CYAN}╭─${NC} ${BOLD}ArcZNode Update${NC} ${CYAN}───────────────────────${NC}"
         check_and_apply_update "manual"
         echo -e "  ${CYAN}╰───────────────────────────────────────────${NC}\n"
         exit 0

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LenzNode"
+rootProject.name = "ArcZNode"
 include(":app")

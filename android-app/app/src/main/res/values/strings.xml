@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LenzNode</string>
+    <string name="app_name">ArcZNode</string>
 
-    <string name="mode_title">LenzNode</string>
+    <string name="mode_title">ArcZNode</string>
     <string name="mode_subtitle">Pilih mode penggunaan perangkat ini</string>
     <string name="mode_host_title">Jadikan HP Ini Server</string>
     <string name="mode_host_desc">Jalankan Node.js, OpenSSH, dan Terminal native langsung di perangkat ini.</string>
     <string name="mode_remote_title">Akses Server HP Lain</string>
-    <string name="mode_remote_desc">Hubungkan ke server LenzNode lain lewat IP Wi-Fi lokal atau tunnel.</string>
+    <string name="mode_remote_desc">Hubungkan ke server ArcZNode lain lewat IP Wi-Fi lokal atau tunnel.</string>
     <string name="btn_switch_mode">Ganti Mode</string>
 
     <string name="host_subtitle">Server Lokal</string>
@@ -15,7 +15,7 @@
 
     <string name="phase_idle">Menyiapkan layanan</string>
     <string name="phase_installing_rootfs">Mengunduh &amp; mengekstrak runtime Android</string>
-    <string name="phase_installing_deps">Menginstal paket LenzNode</string>
+    <string name="phase_installing_deps">Menginstal paket ArcZNode</string>
     <string name="phase_starting">Menjalankan server dashboard</string>
     <string name="phase_running">Server aktif</string>
     <string name="phase_stopped">Server dihentikan</string>
@@ -36,7 +36,7 @@
     <string name="remote_url_label">Alamat Server</string>
     <string name="remote_url_hint">192.168.1.10:8080 atau https://...</string>
     <string name="remote_token_label">Token Akses</string>
-    <string name="remote_token_hint">lnz_...</string>
+    <string name="remote_token_hint">acz_...</string>
     <string name="remote_btn_connect">Hubungkan</string>
     <string name="remote_connecting">Menghubungkan...</string>
     <string name="remote_saved_title">Server Tersimpan</string>
@@ -51,7 +51,7 @@
     <string name="dialog_cancel">Batal</string>
 
     <string name="battery_opt_title">Jalankan Server Tanpa Henti</string>
-    <string name="battery_opt_message">Izinkan LenzNode berjalan di latar belakang tanpa pembatasan baterai agar server dashboard, SSH, dan terminal tidak dimatikan oleh sistem Android.</string>
+    <string name="battery_opt_message">Izinkan ArcZNode berjalan di latar belakang tanpa pembatasan baterai agar server dashboard, SSH, dan terminal tidak dimatikan oleh sistem Android.</string>
     <string name="battery_opt_allow">Izinkan</string>
     <string name="battery_opt_later">Nanti</string>
 

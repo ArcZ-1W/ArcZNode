@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# LenzNode — Pengelola Layanan 9Router AI Gateway (Port 20128)
+# ArcZNode — Pengelola Layanan 9Router AI Gateway (Port 20128)
 # ==============================================================================
 
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -63,7 +63,7 @@ start_router() {
         if command -v 9router >/dev/null 2>&1; then
             CLI="$(command -v 9router)"
         else
-            echo ">> Error: 9Router belum terpasang. Pasang melalui Web Panel LenzNode atau jalankan: cd '$ROUTER_DIR' && npm install 9router"
+            echo ">> Error: 9Router belum terpasang. Pasang melalui Web Panel ArcZNode atau jalankan: cd '$ROUTER_DIR' && npm install 9router"
             return 1
         fi
     fi
