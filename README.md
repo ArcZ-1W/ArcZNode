@@ -130,4 +130,4 @@ Karena **Aplikasi APK** dan **Termux CLI** kini sama-sama berjalan **Native Andr
 ## Catatan Rilis & Lisensi
 
 - Riwayat pembaruan lengkap tersedia di [CHANGELOG.md](CHANGELOG.md).
-- Pengembang: **ArcZ** ([@ArcZ-1W](https://github.com/ArcZ-1W)) — [arcznode.dev](https://arcznode.dev) • Lisensi **MIT**.
+- Pengembang: **ArcZ** ([@ArcZ-1W](https://github.com/ArcZ-1W)) • Lisensi **MIT**.

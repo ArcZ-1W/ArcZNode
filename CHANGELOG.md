@@ -8,12 +8,12 @@ Format changelog ini mengacu pada standar rilis berbasis versi semantik (*Semant
 
 ## v3.0.0 (2026-12-04)
 
-### Rebranding Penuh: LenzNode ➜ ArcZNode
+### Rilis Perdana ArcZNode (Rebranding Penuh)
 * **Identitas Baru**: Seluruh nama produk, judul dashboard, banner terminal, nama rilis APK, dan tautan repositori kini memakai **ArcZNode** (`https://github.com/ArcZ-1W/ArcZNode`).
-* **Package Android Baru**: `applicationId`/`namespace` berubah dari `com.lenznode.app` menjadi **`com.arcznode.app`**. Prefix runtime Android ikut pindah ke `/data/data/com.arcznode.app` (panjang tetap 27 byte, sehingga relokasi in-place Termux tetap kompatibel).
-* **Identifier Internal**: Variabel lingkungan `LENZ_*` ➜ `ARCZ_*`, perintah CLI `lenz`/`lenznode` ➜ `arcz`/`arcznode`, nama proses PM2 `lenznode` ➜ `arcznode`, cookie sesi `lenz_session` ➜ `arcz_session`, header token `X-Lenz-Token` ➜ `X-Arcz-Token`, prefiks token `lnz_` ➜ `acz_`.
-* **Aset & Bootstrap**: `setup-lenznode.sh` ➜ `setup-arcznode.sh`, `start-lenznode-app.sh` ➜ `start-arcznode-app.sh`, `lenz-pkg.js` ➜ `arcz-pkg.js`, serta bundle runtime `lenznode-bundle.dat` ➜ `arcznode-bundle.dat`.
-* **Catatan Migrasi**: Karena package ID berubah, APK ArcZNode terpasang sebagai aplikasi baru dan **tidak** memperbarui APK LenzNode lama. Pengguna Termux yang ingin mempertahankan data sebaiknya mencadangkan folder `~/LenzNode` (terutama `panel/auth-config.json` dan `~/workspace`) sebelum menjalankan `install.sh` versi baru.
+* **Package Android**: `applicationId`/`namespace` diseragamkan menjadi **`com.arcznode.app`**. Prefix runtime Android berada di `/data/data/com.arcznode.app` (panjang 27 byte, sehingga relokasi in-place Termux tetap kompatibel).
+* **Identifier Internal**: Variabel lingkungan `ARCZ_*`, perintah CLI `arcz`/`arcznode`, nama proses PM2 `arcznode`, cookie sesi `arcz_session`, header token `X-Arcz-Token`, dan prefiks token `acz_`.
+* **Aset & Bootstrap**: `setup-arcznode.sh`, `start-arcznode-app.sh`, `arcz-pkg.js`, serta bundle runtime `arcznode-bundle.dat`.
+* **Catatan Migrasi**: Karena package ID berbeda dari versi sebelumnya, APK ArcZNode terpasang sebagai aplikasi baru. Pengguna Termux sebaiknya mencadangkan folder `~/ArcZNode` (terutama `panel/auth-config.json` dan `~/workspace`) sebelum menjalankan `install.sh` versi baru.
 
 ---
 

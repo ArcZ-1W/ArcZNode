@@ -22,7 +22,7 @@ class RemoteAuthClientTest {
         assertEquals("http://192.168.1.25:8080", RemoteAuthHelper.normalizeBaseUrl("http://192.168.1.25/"))
         assertEquals("http://192.168.1.25:9090", RemoteAuthHelper.normalizeBaseUrl("192.168.1.25:9090/"))
         assertEquals("http://localhost:8080", RemoteAuthHelper.normalizeBaseUrl("localhost"))
-        assertEquals("https://agent.arcznode.dev", RemoteAuthHelper.normalizeBaseUrl("agent.arcznode.dev/"))
+        assertEquals("https://agent.example.com", RemoteAuthHelper.normalizeBaseUrl("agent.example.com/"))
         assertEquals("https://demo-tunnel.trycloudflare.com", RemoteAuthHelper.normalizeBaseUrl("https://demo-tunnel.trycloudflare.com/"))
     }
 
